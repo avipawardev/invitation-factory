@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0F9FF"/><stop offset="100%" stop-color="#E0F2FE"/></linearGradient></defs>
+  <rect width="1080" height="1080" fill="url(#g)"/>
+  <path d="M0 900 Q 270 800 540 850 T 1080 900 L1080 1080 L0 1080 Z" fill="#BAE6FD"/>
+  <text x="540" y="180" font-family="serif" font-size="28" fill="#1E3A8A" text-anchor="middle" font-weight="bold">श्री गणेशाय नमः</text>
+  <text x="540" y="400" font-family="serif" font-size="46" fill="#1E3A8A" text-anchor="middle" font-weight="bold">व? <text x="540" y="400" font-family="serif" font-size="46" fill="#1E3A8A" text-anchor="middle" font-weight="bold">व? <text x="540" y="400" font-family="serif" font-size="46" fill="#1E3A8A" text-anchor="middle" font-weight="bold">व? <text x="540anchor="middle">गोवा</text>
+  <circle cx="540" cy="300" r="130" fill="none" stroke="#0EA5E9" stroke-width="5"/>
+  <text x="540" y="1040" font-family="sans-serif" font-size="14" fill="#94A3B8" text-anchor="middle">Konkani Coastal Wedding Preview</text>
+</svg>

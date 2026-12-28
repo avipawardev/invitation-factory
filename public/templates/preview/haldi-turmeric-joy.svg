@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEFCE8"/><stop offset="100%" stop-color="#FEF08A"/></linearGradient></defs>
+  <rect width="1080" height="1080" fill="url(#g)"/>
+  <circle cx="540" cy="540" r="500" fill="#FACC15" opacity="0.15"/>
+  <text x="540" y="180" font-family="serif" font-size="30" fill="#CA8A04" text-anchor="middle" font-weight="bold">श्री गणेशाय नमः</text>
+  <text x="540" y="400" font-family="serif" font-size="42" fill="#CA8A04" text-anchor="middle" font-weight="bold">हळद आनं? <text x="540" y="400" font-family="serif" font-size="42" fill="#CA8A04" text-anchor="middle" font-weight="bold">हळद आनं? <text x="540" y="400" font-family="serif" font-size="42" fill="#CA8A04" text-anchor="middle" font-weight="bold">हळ?  <text x="540" y="1040" font-family="sans-serif" font-size="14" fill="#94A3B8" text-anchor="middle">Turmeric Joy Haldi Preview</text>
+</svg>

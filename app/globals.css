@@ -1,0 +1,796 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+    font-family: "Mukta", "Noto Sans Devanagari", sans-serif;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Khand", "Noto Sans Devanagari", sans-serif;
+  }
+  .font-devanagari {
+    font-family: "Noto Sans Devanagari", sans-serif;
+  }
+  .font-tiro {
+    font-family: "Tiro Devanagari Marathi", serif;
+  }
+  .font-yatra {
+    font-family: Names, Marathi, sans-serif;
+  }
+  .font-modak {
+    font-family: "Modak", display;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-white/80 backdrop-blur-md border border-white/50 shadow-lg;
+  }
+  .template-card {
+    @apply relative rounded-xl overflow-hidden border border-slate-200 bg-white hover:shadow-xl transition-all duration-300;
+  }
+  .template-card:hover {
+    @apply transform -translate-y-1 border-marathi-saffron/50;
+  }
+  .marathi-text {
+    font-family: "Noto Sans Devanagari", "Tiro Devanagari Marathi", sans-serif;
+  }
+  .canvas-container {
+    @apply bg-slate-100 rounded-lg shadow-2xl border border-slate-300 relative overflow-hidden;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+.studio {
+  --rose: #a02345;
+  color: #391c25;
+  background: #fffefd;
+  font:
+    15px/1.5 Arial,
+    sans-serif;
+  min-height: 100vh;
+}
+.studio .wrap {
+  width: 87%;
+  max-width: 1260px;
+  margin: auto;
+}
+.studio header,
+.studio nav,
+.filters,
+.brand,
+.saved,
+.studio .primary,
+.filters button,
+.editing > a,
+.blessing {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.studio header {
+  height: 78px;
+  justify-content: space-between;
+  font-weight: 500;
+  position: relative;
+  z-index: 2;
+}
+.brand {
+  font: bold 27px Georgia;
+  letter-spacing: -1px;
+  color: var(--rose);
+}
+.studio nav {
+  gap: 36px;
+  margin-right: 6%;
+}
+.studio nav > * {
+  padding: 9px 0;
+  border-bottom: 2px solid transparent;
+}
+.studio nav .active,
+.studio nav > *:hover {
+  color: var(--rose);
+  border-color: currentColor;
+}
+.saved,
+.filters button,
+.filters select {
+  border: 1px solid #e5dcd9;
+  border-radius: 30px;
+  padding: 9px 20px;
+  background: white;
+}
+.saved {
+  color: var(--rose);
+  border-color: #deafbb;
+}
+.mobile {
+  display: none;
+}
+.hero {
+  position: relative;
+  background: #fff1e9;
+  isolation: isolate;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 44%;
+  background: url(/couple.jpg) center top/cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 25%);
+  z-index: -1;
+}
+.hero .wrap {
+  padding: clamp(40px, 4vw, 70px) 0;
+}
+.blessing {
+  color: #a9692f;
+  font-size: 18px;
+  font-weight: 600;
+  gap: 14px;
+}
+.blessing:before,
+.blessing:after {
+  content: "";
+  width: 50px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #be8146);
+}
+.blessing:after {
+  transform: rotate(180deg);
+}
+.studio h1,
+.studio h2 {
+  font:
+    normal 36px/1.1 Georgia,
+    serif;
+  letter-spacing: -1px;
+}
+.hero h1 {
+  font-size: clamp(48px, 5.25vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin: 15px 0 20px;
+}
+.studio em {
+  color: var(--rose);
+}
+.hero p {
+  color: #654e4b;
+  font-size: clamp(16px, 1.23vw, 20px);
+  line-height: 1.65;
+}
+.studio .primary,
+.filters button[aria-pressed="true"] {
+  background: var(--rose);
+  color: white;
+  border-color: var(--rose);
+}
+.studio .primary {
+  width: fit-content;
+  padding: 15px 25px;
+  border-radius: 9px;
+  font-weight: 600;
+  margin-top: 26px;
+  gap: 16px;
+  box-shadow: 0 4px 10px #80123118;
+}
+.studio .primary:hover {
+  background: #811635;
+}
+#designs {
+  padding: 44px 0 90px;
+}
+.filters {
+  margin: 23px 0 26px;
+  gap: 10px;
+  font-size: 14px;
+}
+.filters label {
+  margin-left: auto;
+  position: relative;
+}
+.filters select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+.filters label svg {
+  position: absolute;
+  right: 16px;
+  top: 13px;
+  pointer-events: none;
+}
+.filters button:hover,
+.saved:hover {
+  border-color: var(--rose);
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px 24px;
+}
+.collection article {
+  position: relative;
+  color: #846a68;
+  font-size: 13px;
+}
+.collection strong {
+  display: block;
+  color: #391c25;
+  font: 20px Georgia;
+  margin: 16px 0 4px;
+}
+.collection canvas {
+  transition: transform 0.2s;
+}
+.collection a:hover canvas {
+  transform: translateY(-4px);
+}
+.collection button {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  background: white;
+  padding: 9px;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #31081022;
+  color: var(--rose);
+}
+.studio dialog {
+  margin: auto;
+  padding: 32px;
+  border-radius: 18px;
+  line-height: 2.2;
+  color: inherit;
+}
+.studio dialog::backdrop {
+  background: #34112366;
+}
+.studio dialog h2 {
+  margin-bottom: 20px;
+}
+.editing {
+  padding: 28px 6%;
+  background: #fff7f2;
+}
+.editing section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  max-width: 960px;
+  margin: 26px auto;
+}
+.editing label {
+  display: block;
+  margin-top: 12px;
+}
+.editing input {
+  display: block;
+  border-radius: 7px;
+  padding: 8px;
+  border: 1px solid #ddceca;
+  width: 100%;
+  margin-top: 3px;
+  font-size: 16px;
+}
+.editing input[type="color"] {
+  width: 70px;
+  height: 38px;
+  display: inline;
+  padding: 2px;
+}
+@media (max-width: 960px) {
+  .studio nav {
+    margin: 0;
+    gap: 14px;
+  }
+  .studio .wrap {
+    width: 92%;
+  }
+  .hero:before {
+    left: 48%;
+    background-position: 60% top;
+  }
+  .hero p {
+    max-width: 46%;
+  }
+  .collection {
+    gap: 22px 14px;
+  }
+}
+@media (max-width: 780px) {
+  .studio header {
+    height: 66px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  .saved {
+    margin-left: auto;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .mobile {
+    display: block;
+  }
+  .studio nav {
+    display: none;
+  }
+  .studio nav.expanded {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    background: white;
+    flex-direction: column;
+    width: 100%;
+    padding: 18px;
+  }
+  .collection {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .filters {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .filters button {
+    padding: 7px 12px;
+  }
+  .editing section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .editing canvas {
+    width: min(100%, 340px);
+    margin: auto;
+  }
+}
+@media (max-width: 620px) {
+  .hero {
+    text-align: center;
+  }
+  .hero:before {
+    inset: auto 0 0;
+    height: 65vw;
+    mask-image: linear-gradient(transparent, #000 15%);
+    background-position: center top;
+  }
+  .hero .wrap {
+    padding: 28px 0 60vw;
+  }
+  .hero h1 {
+    font-size: 11vw;
+    margin: 10px 0 14px;
+  }
+  .hero p {
+    font-size: 14px;
+    max-width: none;
+  }
+  .hero .primary {
+    margin: 18px auto 0;
+    padding: 12px 18px;
+  }
+  .blessing {
+    justify-content: center;
+    font-size: 15px;
+  }
+  .studio h2 {
+    font-size: 28px;
+  }
+  #designs {
+    padding-top: 28px;
+  }
+  .filters {
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .filters label {
+    margin: 6px 60% 0 0;
+  }
+  .filters select {
+    padding: 6px 30px 6px 10px;
+  }
+  .filters label svg {
+    top: 9px;
+    right: 9px;
+  }
+  .collection strong {
+    font-size: 17px;
+  }
+  .collection button {
+    padding: 6px;
+    right: 6px;
+    top: 6px;
+  }
+}
+@font-face {
+  font-family: Marathi;
+  src: url(/fonts/marathi.woff2);
+}
+@font-face {
+  font-family: Display;
+  src: url(/fonts/display.woff2);
+}
+.studio {
+  font-family: Arial, Marathi, sans-serif;
+}
+.studio nav {
+  margin: 0;
+  gap: clamp(12px, 2vw, 34px);
+}
+.heading,
+.choices,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.heading small {
+  font: 16px Arial;
+  background: #faeeee;
+  padding: 6px 11px;
+  color: var(--rose);
+  border-radius: 30px;
+  vertical-align: middle;
+}
+.heading input,
+.choices select {
+  background: white;
+  border: 1px solid #e2d5d4;
+  padding: 10px 16px;
+  border-radius: 24px;
+}
+.studio .load {
+  margin: 32px auto;
+}
+.collection canvas {
+  background: #f9efe9;
+}
+.editing section {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.editing aside {
+  width: 100%;
+  position: sticky;
+  top: 14px;
+}
+.editing aside canvas {
+  max-height: 76vh;
+  width: auto;
+  max-width: 100%;
+  margin: auto;
+}
+.fields {
+  width: 100%;
+}
+.choices label {
+  flex: 1;
+  min-width: 0;
+}
+.choices select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border-radius: 8px;
+  padding: 10px;
+}
+.actions {
+  justify-content: center;
+  margin: 14px auto;
+  flex-wrap: wrap;
+}
+.actions .primary {
+  margin: 0;
+}
+.actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.movie video {
+  max-height: 340px;
+  margin: 12px auto;
+}
+.movie a,
+.fields button {
+  color: var(--rose);
+  text-decoration: underline;
+}
+.studio button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 910px) {
+  .studio nav {
+    font-size: 13px;
+  }
+  .studio .brand {
+    font-size: 21px;
+  }
+}
+@media (max-width: 780px) {
+  .editing aside {
+    position: static;
+  }
+  .editing aside canvas {
+    max-height: 46vh;
+  }
+  .heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .heading input {
+    width: 100%;
+  }
+  .filters label {
+    margin: 0;
+  }
+  .studio .saved {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+  .studio nav {
+    font-size: 16px;
+  }
+}
+@media (max-width: 780px) and (min-height: 540px) {
+  .editing aside {
+    position: sticky;
+    top: 0;
+    background: #fff7f2;
+    padding: 8px 0;
+    z-index: 1;
+    border-bottom: 1px solid #ebd5ce;
+  }
+  .editing aside canvas {
+    max-height: 32svh;
+  }
+  .actions {
+    margin: 8px 0 0;
+  }
+  .actions .primary {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+  .fields input,
+  .fields select {
+    scroll-margin-top: calc(32svh + 90px);
+  }
+}
+@media (max-width: 480px) {
+  .filters {
+    gap: 5px;
+  }
+  .filters button {
+    padding: 7px 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .studio .heading h2 {
+    font-size: 25px;
+  }
+}
+@font-face {
+  font-family: Rozha;
+  src: url(/fonts/rozha-one.woff2);
+}
+@font-face {
+  font-family: Khand;
+  src: url(/fonts/khand.woff2);
+}
+.fields details {
+  background: white;
+  border: 1px solid #ecd9d0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-top: 12px;
+}
+.fields summary {
+  font:
+    21px Khand,
+    Marathi,
+    Arial,
+    sans-serif;
+  color: var(--rose);
+  cursor: pointer;
+}
+.fields details label,
+.portraits label {
+  font:
+    17px Khand,
+    Arial,
+    sans-serif;
+}
+.fields details input {
+  font:
+    16px/1.5 Arial,
+    Marathi,
+    sans-serif;
+}
+.portraits {
+  display: flex;
+  gap: 12px;
+}
+.portraits > div {
+  flex: 1;
+  min-width: 0;
+}
+.portraits input {
+  font-size: 13px;
+  background: #fff;
+}
+.collection strong,
+.editing h1 {
+  font-family: Georgia, Names, serif;
+}
+.collection strong {
+  line-height: 1.4;
+}
+@media (max-width: 1000px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+}
+@font-face {
+  font-family: DevaSerif;
+  src: url(/fonts/devanagari-serif.woff2);
+}
+@font-face {
+  font-family: Tillana;
+  src: url(/fonts/tillana.woff2);
+}
+@font-face {
+  font-family: Kalam;
+  src: url(/fonts/kalam.woff2);
+}
+.lettering {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 8px;
+}
+.lettering button {
+  padding: 11px 2px 6px;
+  border: 1px solid #e2d5d4;
+  border-radius: 9px;
+  background: white;
+  color: #7b2341;
+  font-size: 21px;
+  line-height: 1.6;
+}
+.lettering button[aria-pressed="true"] {
+  background: #ffe6e9;
+  border-color: #a02345;
+}
+.collection .wide {
+  grid-column: span 2;
+}
+.collection .wide canvas {
+  aspect-ratio: 3/2;
+}
+.eventLinks {
+  display: flex;
+  gap: 22px;
+  overflow: auto;
+  white-space: nowrap;
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #eddad6;
+}
+.eventLinks a,
+.returnLink {
+  color: var(--rose);
+  font-weight: 600;
+}
+.returnLink {
+  display: inline-block;
+  margin-top: 12px;
+}
+.filters {
+  flex-wrap: wrap;
+}
+.studio .hero h1,
+.studio .heading h2,
+.studio dialog h2 {
+  font-family: Names, Marathi, serif;
+  line-height: 1.32;
+  letter-spacing: normal;
+}
+.studio .hero h1 {
+  font-size: clamp(36px, 4.6vw, 70px);
+}
+.studio nav,
+.studio .filters,
+.studio .eventLinks {
+  font:
+    19px Khand,
+    Arial,
+    sans-serif;
+}
+.studio .filters select {
+  font-size: 17px;
+}
+.missing {
+  text-align: center;
+  color: #802342;
+  font: 18px Khand;
+  margin-top: 8px;
+}
+.cropControls {
+  display: flex;
+  gap: 10px;
+}
+.cropControls label {
+  flex: 1;
+  min-width: 0;
+}
+.cropControls input[type="range"] {
+  padding: 0;
+  accent-color: #a02345;
+}
+.studio .actions button:disabled {
+  cursor: not-allowed;
+}
+@media (max-width: 780px) {
+  .studio .filters {
+    font-size: 16px;
+  }
+  .editing aside canvas {
+    max-height: 29svh;
+  }
+  .studio .actions {
+    font-size: 13px;
+  }
+  .missing {
+    font-size: 15px;
+  }
+}
+@font-face {
+  font-family: Names;
+  src: url(/fonts/names.woff2);
+}
+.tributeSelect {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddceca;
+  border-radius: 9px;
+  background: white;
+  color: #76243d;
+  font: 16px Marathi;
+}
+.tributeHint {
+  margin: 12px 0;
+  color: #765442;
+  font:
+    16px/1.6 Marathi,
+    Arial;
+}

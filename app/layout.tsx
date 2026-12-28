@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title:
+    "Marathi Invitation Studio | Marathi Wedding Cards & Video Invitations",
+  description:
+    "Create beautiful Marathi invitation cards and video invitations for weddings, engagements, grahapravesh, haldi-kumkum, naming ceremonies and more. 100% free, Marathi Devanagari support, high-resolution export.",
+  keywords: [
+    "marathi invitation",
+    "lagna patrika",
+    "marathi wedding card",
+    "marathi video invitation",
+    "ganpati invitation",
+    "devanagari fonts",
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="mr" className="h-full">
+      <body className="h-full">{children}</body>
+    </html>
+  );
+}
