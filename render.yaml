@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: invitation-factory
+    name: invitation-factory-checkout
     runtime: node
     plan: free
     branch: main
@@ -9,3 +9,22 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+  - type: web
+    name: invitation-factory
+    runtime: static
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build:static
+    staticPublishPath: ./out
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN

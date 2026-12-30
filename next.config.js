@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
+  ...(process.env.STATIC_EXPORT ? { output: "export" } : {}),
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: [
