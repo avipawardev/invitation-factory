@@ -21,7 +21,7 @@ export async function pay(details: string, en: boolean) {
   const storage = "invitation:v1:" + card;
   async function check(): Promise<Order> {
     const saved = JSON.parse(localStorage.getItem(storage) || "{}");
-    const response = await fetch("/api/payment/", {
+    const response = await fetch((process.env.NEXT_PUBLIC_PAYMENT_ORIGIN || "") + "/api/payment/", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...saved, card }),
     });

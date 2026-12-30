@@ -4,12 +4,29 @@ const amount = 2100;
 const currency = "INR";
 const error = (status: number) => Response.json({ error: status }, { status });
 
+const site = "https://invitation-factory-t3yb.onrender.com";
+const cors = {
+  "Access-Control-Allow-Origin": site,
+  "Access-Control-Allow-Methods": "POST",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: cors });
+}
+
 export async function POST(request: Request) {
+  const response = await payment(request);
+  response.headers.set("Access-Control-Allow-Origin", site);
+  return response;
+}
+
+async function payment(request: Request) {
   const key = process.env.RAZORPAY_KEY_ID;
   const secret = process.env.RAZORPAY_KEY_SECRET;
   if (!key || !secret) return error(503);
   if (request.headers.get("content-type") !== "application/json" ||
-      request.headers.get("sec-fetch-site") === "cross-site") return error(403);
+      (request.headers.get("sec-fetch-site") === "cross-site" && request.headers.get("origin") !== site)) return error(403);
 
   const input = await request.json().catch(() => null);
   if (typeof input?.card !== "string" || !/^[a-f0-9]{64}$/.test(input.card)) return error(400);

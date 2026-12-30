@@ -16,6 +16,8 @@ services:
     buildCommand: npm ci --include=dev && npm run build:static
     staticPublishPath: ./out
     envVars:
+      - key: NEXT_PUBLIC_PAYMENT_ORIGIN
+        value: https://invitation-factory-checkout.onrender.com
       - key: NODE_VERSION
         value: "24"
     headers:
