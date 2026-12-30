@@ -189,7 +189,7 @@ export default function Gallery({
             <p>
               आवडता नमुना निवडा आणि तुमची माहिती भरा.
               <br />
-              नमुने मोफत पाहा. संपादन व 4K डाउनलोडसाठी प्रति नमुना ₹21.
+              नमुने मोफत पाहा. संपादन व 4K डाउनलोडसाठी प्रति पत्रिका ₹21.
             </p>
             <a href="#designs" className="primary" onClick={() => browse()}>
               नमुने पाहा <ArrowRight size={19} />

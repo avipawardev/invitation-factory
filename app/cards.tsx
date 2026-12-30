@@ -15,7 +15,7 @@ import {
 } from "@/lib/patrika";
 import { defaultFace, lettering, sceneCard } from "@/lib/scenes";
 import { heritageCard } from "@/lib/heritage";
-import { pay } from "./checkout";
+import { finalize, pay } from "./checkout";
 import Video from "./record";
 
 import { drawSeries } from "@/lib/series";
@@ -75,7 +75,7 @@ type Props = {
   photos?: Photos;
   crop?: number[];
   face?: string;
-  onReady?: (canvas: HTMLCanvasElement) => void;
+  onReady?: (canvas?: HTMLCanvasElement) => void;
 };
 export function Card({
   design,
@@ -142,11 +142,12 @@ export function Card({
           );
         renderTo(canvas);
         // Paint into the sample itself so saving the canvas retains the marks.
-        if (!onReady) {
+        {
           const ctx = canvas.getContext("2d")!;
           ctx.save();
           ctx.resetTransform();
           ctx.translate(canvas.width / 2, canvas.height / 2);
+          if (onReady) ctx.scale(2.5, 2.5);
           ctx.rotate(-Math.PI / 7);
           ctx.font = "bold 20px sans-serif";
           ctx.textAlign = "center";
@@ -178,6 +179,7 @@ export function Card({
       }
     }
     if (onReady) {
+      onReady(undefined);
       render();
       return () => {
         active = false;
@@ -278,14 +280,25 @@ export function Personalize({
     }
   }
   const purchase = "template:" + current.id;
-  const [paidCard, unlock] = useState("");
-  const paid = paidCard === purchase;
+  const [access, unlock] = useState<{purchase:string; receipt: Exclude<Awaited<ReturnType<typeof pay>>, false>}>();
+  const paid = access?.purchase === purchase;
+  const [finished, finish] = useState<{png: Blob; output: HTMLCanvasElement}>();
+  const [downloaded, markDownloaded] = useState(false);
+  useEffect(() => {
+    if (!finished || downloaded) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [finished, downloaded]);
   const [checking, setChecking] = useState(true);
   useEffect(() => {
     let active = true;
     setChecking(true);
     pay(purchase, en, true)
-      .then(ok => { if (active && ok) unlock(purchase); })
+      .then(ok => { if (active && ok) unlock({ purchase, receipt: ok }); })
       .catch(() => { /* Checkout retries verification before opening Razorpay. */ })
       .finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
@@ -294,7 +307,8 @@ export function Personalize({
     setBusy(true);
     report("");
     try {
-      if (await pay(purchase, en)) unlock(purchase);
+      const ok = await pay(purchase, en);
+      if (ok) unlock({ purchase, receipt: ok });
     } catch (err) {
       report((err as Error).message === "offline"
         ? (en ? "Payments are currently unavailable." : "सध्या ऑनलाइन पेमेंट उपलब्ध नाही.")
@@ -304,8 +318,11 @@ export function Personalize({
       setBusy(false);
     }
   }
-  async function save(send: boolean) {
-    if (!paid || !canvas || incomplete) return;
+  async function save() {
+    if (!paid || !canvas || incomplete || busy || finished) return;
+    if (!window.confirm(en
+      ? "Check names, photos and dates. Finalizing uses this payment. Changes afterwards require another ₹21. Continue?"
+      : "नावे, फोटो आणि तारीख तपासा. पत्रिका अंतिम केल्यानंतर बदल करण्यासाठी पुन्हा ₹21 भरावे लागतील. पुढे जायचे आहे का?")) return;
     report("");
     setBusy(true);
     try {
@@ -333,27 +350,51 @@ export function Personalize({
       const blob = await new Promise<Blob>((resolve, reject) =>
         output.toBlob((v) => (v ? resolve(v) : reject())),
       );
-      if (send)
-        await navigator.share({
-          files: [new File([blob], current.id + ".png", { type: "image/png" })],
-        });
-      else {
-        const link = document.createElement("a");
-        link.download = current.id + ".png";
-        link.href = URL.createObjectURL(blob);
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      }
+      await finalize(access.receipt, blob);
+      finish({ png: blob, output });
     } catch (e) {
-      if ((e as Error)?.name !== "AbortError")
-        report(
-          send
-            ? "Sharing unavailable. Download the PNG instead."
-            : "Could not export. Please try again.",
-        );
+      if ((e as Error).message === "used") {
+        unlock(undefined);
+        report(en ? "This payment has already been used." : "या पेमेंटवर आधीच पत्रिका तयार झाली आहे.");
+      } else {
+        report(en ? "Could not confirm export. Keep this page open and retry without changing the card."
+          : "पत्रिका अंतिम करता आली नाही. पान बंद करू नका. बदल न करता पुन्हा प्रयत्न करा.");
+      }
     } finally {
       setBusy(false);
     }
+  }
+  if (finished) {
+    const png = finished.png;
+    function download() {
+      if (downloaded) return;
+      const link = document.createElement("a");
+      link.download = current.id + ".png";
+      link.href = URL.createObjectURL(png);
+      link.click();
+      markDownloaded(true);
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }
+    return (
+      <main className="studio editing">
+        <h1>{en ? "Your invitation is ready" : "तुमची पत्रिका तयार आहे"}</h1>
+        <p>{en ? "Save your final copy before leaving this page. A new invitation costs ₹21."
+          : "हे पान बंद करण्यापूर्वी अंतिम प्रत जतन करा. नवीन पत्रिकेसाठी पुन्हा ₹21 भरावे लागतील."}</p>
+        <div className="actions">
+          <button className="primary" disabled={downloaded} onClick={download}>
+            <Download size={18} /> {downloaded ? (en ? "Download started" : "डाउनलोड सुरू झाले") : (en ? "Download 4K PNG" : "4K PNG डाउनलोड करा")}
+          </button>
+          {share && <button onClick={() => navigator.share({
+            files: [new File([png], current.id + ".png", { type: "image/png" })],
+          }).catch(() => report(en ? "Sharing cancelled" : "शेअर करणे रद्द झाले"))}>
+            <Share2 size={17} /> {en ? "Share final copy" : "अंतिम प्रत शेअर करा"}
+          </button>}
+        </div>
+        <p role="status">{message}</p>
+        {video && <Video canvas={finished.output} />}
+        <a href={video ? "/video/" : "/templates/" + current.id + "/"}>{en ? "New invitation · ₹21" : "नवीन पत्रिका · ₹21"}</a>
+      </main>
+    );
   }
   function field(i: number, label: string) {
     return (
@@ -432,19 +473,11 @@ export function Personalize({
             <button
               className="primary"
               disabled={!canvas || busy || incomplete}
-              onClick={() => save(false)}
+              onClick={save}
             >
-              <Download size={18} />{" "}
-              {en ? "Download 4K PNG" : "4K PNG डाउनलोड करा"}
+              <LockKeyhole size={18} />
+              {busy ? (en ? "Finalizing…" : "कृपया थांबा…") : (en ? "Finalize invitation" : "पत्रिका अंतिम करा")}
             </button>
-            {share && (
-              <button
-                disabled={!canvas || busy || incomplete}
-                onClick={() => save(true)}
-              >
-                <Share2 size={17} /> {en ? "Share" : "शेअर करा"}
-              </button>
-            )}
           </div>
         </aside>
         )}
@@ -475,17 +508,17 @@ export function Personalize({
             </button>
             <p role="status">{message}</p>
             <p className="text-sm">{en
-              ? "Includes 4K PNG. Return in this browser to reopen your purchase."
-              : "4K PNG डाउनलोड समाविष्ट आहे. पुन्हा संपादनासाठी हाच ब्राउझर वापरा."}</p>
+              ? "₹21 covers one final invitation and one 4K PNG download."
+              : "₹21 मध्ये एक पत्रिका आणि एकदाच 4K PNG डाउनलोड करता येईल."}</p>
             </>
           ) : (
           <p>
             {en
-              ? "Replace the sample details below. Clear any optional field to hide it."
-              : "खाली तुमची माहिती भरा. नको असलेले रकाने रिकामे ठेवा."}
+              ? "Check every detail before finalizing. Further edits require a new payment."
+              : "अंतिम करण्यापूर्वी सर्व माहिती तपासा. त्यानंतर बदल करण्यासाठी पुन्हा पैसे भरावे लागतील."}
           </p>
           )}
-          <fieldset disabled={!paid} className="min-w-0">
+          <fieldset disabled={!paid || busy} className="min-w-0">
           <div className="choices">
             {(paid || !video) && <label>
               {en ? "Design" : "नमुना"}
@@ -691,7 +724,7 @@ export function Personalize({
             />
           </label>
           </fieldset>
-          {video && paid && canvas && <Video key={purchase} canvas={canvas} />}
+
         </div>
       </section>
     </main>
