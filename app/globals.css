@@ -794,3 +794,31 @@
     16px/1.6 Marathi,
     Arial;
 }
+
+.editing .lockedPreview {
+  align-items: center;
+}
+.lockedPreview canvas {
+  max-height: 68svh;
+  width: auto;
+  max-width: 100%;
+  margin: auto;
+}
+@media (max-width: 780px) {
+  .editing .lockedPreview {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    text-align: center;
+  }
+  .lockedPreview canvas {
+    max-height: 44svh;
+  }
+}
+.lockedPreview .primary {
+  text-decoration: none;
+}
+@media (max-width: 780px) {
+  .lockedPreview .primary {
+    margin-inline: auto;
+  }
+}

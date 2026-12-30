@@ -15,7 +15,7 @@ async function loadCheckout() {
   return window.Razorpay!;
 }
 
-export async function pay(details: string, en: boolean) {
+export async function pay(details: string, en: boolean, restoreOnly = false) {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(details));
   const card = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2,"0")).join("");
   const storage = "invitation:v1:" + card;
@@ -29,8 +29,10 @@ export async function pay(details: string, en: boolean) {
     if (!response.ok) throw new Error("verification");
     return response.json();
   }
+  if (restoreOnly && !localStorage.getItem(storage)) return false;
   const result = await check();
   if (result.paid) return true;
+  if (restoreOnly) return false;
   if (result.pending) throw new Error("verification");
   const { order, proof, key, amount, currency } = result;
   localStorage.setItem(storage, JSON.stringify({ order, proof }));
@@ -38,7 +40,7 @@ export async function pay(details: string, en: boolean) {
   const completed = await new Promise<boolean>((resolve) => {
     new Razorpay({
       key, amount, currency, order_id: order, name: "Invitation Factory",
-      description: en ? "One card • 4K export" : "एक पत्रिका • 4K डाउनलोड",
+      description: en ? "One template • Editing and 4K export" : "एक नमुना • संपादन व 4K डाउनलोड",
       theme: { color: "#a22244" },
       handler: () => resolve(true),
       modal: { ondismiss: () => resolve(false) },

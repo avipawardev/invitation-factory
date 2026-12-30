@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Download, Share2 } from "lucide-react";
+import { ArrowLeft, Download, LockKeyhole, Share2 } from "lucide-react";
 import { Design, designs, occasions } from "@/lib/collection";
 import { decorate } from "@/lib/ornaments";
 import {
@@ -141,6 +141,28 @@ export function Card({
             !onReady,
           );
         renderTo(canvas);
+        // Paint into the sample itself so saving the canvas retains the marks.
+        if (!onReady) {
+          const ctx = canvas.getContext("2d")!;
+          ctx.save();
+          ctx.resetTransform();
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(-Math.PI / 7);
+          ctx.font = "bold 20px sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(255,255,255,.32)";
+          ctx.fillStyle = "rgba(58,24,30,.32)";
+          for (let row = -4; row <= 4; row++) {
+            for (let col = -2; col <= 2; col++) {
+              const x = col * 232 + (row % 2) * 116;
+              const mark = english ? "SAMPLE" : "नमुना";
+              ctx.strokeText(mark, x, row * 105);
+              ctx.fillText(mark, x, row * 105);
+            }
+          }
+          ctx.restore();
+        }
         if (onReady) {
           printers.set(canvas, () => {
             const output = document.createElement("canvas");
@@ -242,8 +264,6 @@ export function Personalize({
     img.src = URL.createObjectURL(file);
     try {
       await img.decode();
-      const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-      img.dataset.digest = Array.from(new Uint8Array(digest)).join(",");
       setCrop([1, 0.5, 0.5]);
       setPhotos((old) => {
         const next = [...old];
@@ -257,14 +277,24 @@ export function Personalize({
       URL.revokeObjectURL(img.src);
     }
   }
-  const details = JSON.stringify([current.id, lines, en, ink, face, crop, photos.map(p => p?.dataset.digest)]);
+  const purchase = "template:" + current.id;
   const [paidCard, unlock] = useState("");
-  const paid = paidCard === details;
+  const paid = paidCard === purchase;
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    let active = true;
+    setChecking(true);
+    pay(purchase, en, true)
+      .then(ok => { if (active && ok) unlock(purchase); })
+      .catch(() => { /* Checkout retries verification before opening Razorpay. */ })
+      .finally(() => { if (active) setChecking(false); });
+    return () => { active = false; };
+  }, [purchase]);
   async function checkout() {
     setBusy(true);
     report("");
     try {
-      if (await pay(details, en)) unlock(details);
+      if (await pay(purchase, en)) unlock(purchase);
     } catch (err) {
       report((err as Error).message === "offline"
         ? (en ? "Payments are currently unavailable." : "सध्या ऑनलाइन पेमेंट उपलब्ध नाही.")
@@ -373,6 +403,41 @@ export function Personalize({
       >
         <ArrowLeft size={17} /> {en ? "Back to templates" : "सर्व नमुने"}
       </a>
+      {!paid ? (
+        <section className="lockedPreview">
+          <div>
+            <Card key={current.id} design={current} english={en} />
+          </div>
+          <div className="fields">
+            <h1>{current.name}</h1>
+            {video && (
+              <div className="choices">
+                <label>
+                  {en ? "Choose a video template" : "व्हिडिओसाठी नमुना निवडा"}
+                  <select disabled={busy} value={current.id} onChange={e => {
+                    const next = list.find(d => d.id === e.target.value);
+                    if (next) change(next, en);
+                  }}>
+                    {list.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  </select>
+                </label>
+              </div>
+            )}
+            <p>{en
+              ? "Sample preview. Pay once to edit this template and save it without a watermark."
+              : "हा केवळ नमुना आहे. एकदा पैसे भरल्यानंतर या नमुन्यात बदल करा आणि वॉटरमार्कशिवाय पत्रिका डाउनलोड करा."}</p>
+            <button className="primary my-5" disabled={busy || checking} onClick={checkout}>
+              <LockKeyhole size={18} />
+              {busy || checking ? (en ? "Checking…" : "तपासत आहोत…")
+                : en ? "Pay ₹21 to edit" : "₹21 भरून संपादन करा"}
+            </button>
+            <p role="status">{message}</p>
+            <p className="text-sm">{en
+              ? "Includes 4K PNG. Return in this browser to reopen your purchase."
+              : "4K PNG डाउनलोड समाविष्ट आहे. पुन्हा संपादनासाठी हाच ब्राउझर वापरा."}</p>
+          </div>
+        </section>
+      ) : (
       <section>
         <aside>
           <Card
@@ -393,13 +458,7 @@ export function Personalize({
             </p>
           )}
           <p role="status">{message}</p>
-          {!paid && <p className="my-2 text-center text-sm">{en
-            ? "₹21 per finished card. Changes after payment require a new purchase."
-            : "एका पत्रिकेसाठी ₹21. पैसे भरल्यानंतर बदल केल्यास पुन्हा शुल्क लागेल."}</p>}
           <div className="actions">
-            {!paid ? <button className="primary" disabled={!canvas || busy || incomplete} onClick={checkout}>
-              {busy ? (en ? "Checking…" : "तपासत आहोत…") : en ? "Pay ₹21 for 4K export" : "4K डाउनलोडसाठी ₹21 भरा"}
-            </button> : <>
             <button
               className="primary"
               disabled={!canvas || busy || incomplete}
@@ -416,7 +475,6 @@ export function Personalize({
                 <Share2 size={17} /> {en ? "Share" : "शेअर करा"}
               </button>
             )}
-            </>}
           </div>
         </aside>
         <div className="fields">
@@ -431,12 +489,12 @@ export function Personalize({
               {en ? "Design" : "नमुना"}
               <select
                 value={current.id}
-                onChange={(e) =>
-                  change(
-                    list.find((d) => d.id === e.target.value)!,
-                    en,
-                  )
-                }
+                onChange={(e) => {
+                  const next = list.find(d => d.id === e.target.value);
+                  if (!next) return;
+                  if (video) change(next, en);
+                  else location.assign("/templates/" + next.id + "/?lang=" + (en ? "en" : "mr"));
+                }}
               >
                 {list.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -630,9 +688,10 @@ export function Personalize({
               onChange={(e) => setInk(e.target.value)}
             />
           </label>
-          {video && paid && canvas && <Video key={details} canvas={canvas} />}
+          {video && paid && canvas && <Video key={purchase} canvas={canvas} />}
         </div>
       </section>
+      )}
     </main>
   );
 }
