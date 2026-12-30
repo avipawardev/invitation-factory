@@ -403,42 +403,12 @@ export function Personalize({
       >
         <ArrowLeft size={17} /> {en ? "Back to templates" : "सर्व नमुने"}
       </a>
-      {!paid ? (
-        <section className="lockedPreview">
-          <div>
+      <section className={paid ? undefined : "lockedPreview"}>
+        {!paid ? (
+          <aside>
             <Card key={current.id} design={current} english={en} />
-          </div>
-          <div className="fields">
-            <h1>{current.name}</h1>
-            {video && (
-              <div className="choices">
-                <label>
-                  {en ? "Choose a video template" : "व्हिडिओसाठी नमुना निवडा"}
-                  <select disabled={busy} value={current.id} onChange={e => {
-                    const next = list.find(d => d.id === e.target.value);
-                    if (next) change(next, en);
-                  }}>
-                    {list.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-                  </select>
-                </label>
-              </div>
-            )}
-            <p>{en
-              ? "Sample preview. Pay once to edit this template and save it without a watermark."
-              : "हा केवळ नमुना आहे. एकदा पैसे भरल्यानंतर या नमुन्यात बदल करा आणि वॉटरमार्कशिवाय पत्रिका डाउनलोड करा."}</p>
-            <button className="primary my-5" disabled={busy || checking} onClick={checkout}>
-              <LockKeyhole size={18} />
-              {busy || checking ? (en ? "Checking…" : "तपासत आहोत…")
-                : en ? "Pay ₹21 to edit" : "₹21 भरून संपादन करा"}
-            </button>
-            <p role="status">{message}</p>
-            <p className="text-sm">{en
-              ? "Includes 4K PNG. Return in this browser to reopen your purchase."
-              : "4K PNG डाउनलोड समाविष्ट आहे. पुन्हा संपादनासाठी हाच ब्राउझर वापरा."}</p>
-          </div>
-        </section>
-      ) : (
-      <section>
+          </aside>
+        ) : (
         <aside>
           <Card
             design={current}
@@ -477,15 +447,47 @@ export function Personalize({
             )}
           </div>
         </aside>
+        )}
         <div className="fields">
-          <h1>{video ? "Video invitation" : current.name}</h1>
+          <h1>{video && paid ? "Video invitation" : current.name}</h1>
+          {!paid ? (
+            <>
+            {video && (
+              <div className="choices">
+                <label>
+                  {en ? "Choose a video template" : "व्हिडिओसाठी नमुना निवडा"}
+                  <select disabled={busy} value={current.id} onChange={e => {
+                    const next = list.find(d => d.id === e.target.value);
+                    if (next) change(next, en);
+                  }}>
+                    {list.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  </select>
+                </label>
+              </div>
+            )}
+            <p>{en
+              ? "Preview the fields below. Pay once to edit and download without a watermark."
+              : "खालील माहिती तुम्ही पाहू शकता. पैसे भरल्यानंतर त्यात बदल करता येतील आणि वॉटरमार्कशिवाय पत्रिका डाउनलोड करता येईल."}</p>
+            <button className="primary my-5" disabled={busy || checking} onClick={checkout}>
+              <LockKeyhole size={18} />
+              {busy || checking ? (en ? "Checking…" : "तपासत आहोत…")
+                : en ? "Pay ₹21 to edit" : "₹21 भरून संपादन करा"}
+            </button>
+            <p role="status">{message}</p>
+            <p className="text-sm">{en
+              ? "Includes 4K PNG. Return in this browser to reopen your purchase."
+              : "4K PNG डाउनलोड समाविष्ट आहे. पुन्हा संपादनासाठी हाच ब्राउझर वापरा."}</p>
+            </>
+          ) : (
           <p>
             {en
               ? "Replace the sample details below. Clear any optional field to hide it."
               : "खाली तुमची माहिती भरा. नको असलेले रकाने रिकामे ठेवा."}
           </p>
+          )}
+          <fieldset disabled={!paid} className="min-w-0">
           <div className="choices">
-            <label>
+            {(paid || !video) && <label>
               {en ? "Design" : "नमुना"}
               <select
                 value={current.id}
@@ -502,7 +504,7 @@ export function Personalize({
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
             <label>
               {en ? "Language" : "भाषा"}
               <select
@@ -688,10 +690,10 @@ export function Personalize({
               onChange={(e) => setInk(e.target.value)}
             />
           </label>
+          </fieldset>
           {video && paid && canvas && <Video key={purchase} canvas={canvas} />}
         </div>
       </section>
-      )}
     </main>
   );
 }

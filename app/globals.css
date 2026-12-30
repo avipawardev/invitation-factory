@@ -795,8 +795,16 @@
     Arial;
 }
 
-.editing .lockedPreview {
-  align-items: center;
+.lockedPreview fieldset {
+  margin-top: 18px;
+  text-align: left;
+}
+.lockedPreview fieldset :is(input, select, button):disabled {
+  cursor: not-allowed;
+  opacity: .78;
+  background-color: #f6efeb;
+  color: #503a42;
+  -webkit-text-fill-color: currentColor;
 }
 .lockedPreview canvas {
   max-height: 68svh;
