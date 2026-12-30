@@ -15,6 +15,7 @@ import {
 } from "@/lib/patrika";
 import { defaultFace, lettering, sceneCard } from "@/lib/scenes";
 import { heritageCard } from "@/lib/heritage";
+import { pay } from "./checkout";
 import Video from "./record";
 
 import { drawSeries } from "@/lib/series";
@@ -241,6 +242,8 @@ export function Personalize({
     img.src = URL.createObjectURL(file);
     try {
       await img.decode();
+      const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+      img.dataset.digest = Array.from(new Uint8Array(digest)).join(",");
       setCrop([1, 0.5, 0.5]);
       setPhotos((old) => {
         const next = [...old];
@@ -254,8 +257,25 @@ export function Personalize({
       URL.revokeObjectURL(img.src);
     }
   }
+  const details = JSON.stringify([current.id, lines, en, ink, face, crop, photos.map(p => p?.dataset.digest)]);
+  const [paidCard, unlock] = useState("");
+  const paid = paidCard === details;
+  async function checkout() {
+    setBusy(true);
+    report("");
+    try {
+      if (await pay(details, en)) unlock(details);
+    } catch (err) {
+      report((err as Error).message === "offline"
+        ? (en ? "Payments are currently unavailable." : "सध्या ऑनलाइन पेमेंट उपलब्ध नाही.")
+        : (en ? "Unable to confirm payment. If debited, retry verification without paying again."
+              : "पेमेंटची खात्री झाली नाही. पैसे वजा झाले असल्यास पुन्हा पैसे भरू नका. थोड्या वेळाने पडताळणी करा."));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function save(send: boolean) {
-    if (!canvas || incomplete) return;
+    if (!paid || !canvas || incomplete) return;
     report("");
     setBusy(true);
     try {
@@ -372,7 +392,14 @@ export function Personalize({
                 : "डाउनलोडसाठी फोटो आणि पूर्ण नाव आवश्यक आहे."}
             </p>
           )}
+          <p role="status">{message}</p>
+          {!paid && <p className="my-2 text-center text-sm">{en
+            ? "₹21 per finished card. Changes after payment require a new purchase."
+            : "एका पत्रिकेसाठी ₹21. पैसे भरल्यानंतर बदल केल्यास पुन्हा शुल्क लागेल."}</p>}
           <div className="actions">
+            {!paid ? <button className="primary" disabled={!canvas || busy || incomplete} onClick={checkout}>
+              {busy ? (en ? "Checking…" : "तपासत आहोत…") : en ? "Pay ₹21 for 4K export" : "4K डाउनलोडसाठी ₹21 भरा"}
+            </button> : <>
             <button
               className="primary"
               disabled={!canvas || busy || incomplete}
@@ -389,6 +416,7 @@ export function Personalize({
                 <Share2 size={17} /> {en ? "Share" : "शेअर करा"}
               </button>
             )}
+            </>}
           </div>
         </aside>
         <div className="fields">
@@ -602,8 +630,7 @@ export function Personalize({
               onChange={(e) => setInk(e.target.value)}
             />
           </label>
-          <p role="status">{message}</p>
-          {video && canvas && <Video canvas={canvas} />}
+          {video && paid && canvas && <Video key={details} canvas={canvas} />}
         </div>
       </section>
     </main>

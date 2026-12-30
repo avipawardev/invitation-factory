@@ -8,6 +8,8 @@ Use Node.js 24 and run `npm ci` followed by `npm run dev`.
 
 ## Production
 
-Run `npm run build`, then `npm run typecheck` and `npm start` to preview the static output locally. Deploy the contents of `out/` using Render Static Sites. The repository includes a Render Blueprint in `render.yaml`. No API keys or database are required.
+Run `npm run build`, `npm run typecheck`, then `npm start`. Deploy render.yaml as a Node web service. Static hosting cannot verify payments.
 
-When adding designs, rebuild the site to generate their editor routes. Check the Marathi and English previews and download a sample card before releasing. Font licenses are in `public/fonts/`.
+Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local or Render Environment. Never expose the secret to browser code. Use a test key pair first with automatic capture enabled. Verify success, dismissal, retry and a ₹21 payment in the Razorpay dashboard before switching to live keys. Missing credentials disable checkout.
+
+₹21 unlocks PNG, sharing and applicable video controls for an unchanged design. The browser stores the signed order reference locally for retries. Keep the same browser and exact card details to recover access. Order verification reads captured payments directly from Razorpay. Editing and rendering are client-side, so this gates the UI only. For enforced content protection move final rendering to a server with authenticated entitlements.

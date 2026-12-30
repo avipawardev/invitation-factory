@@ -189,7 +189,7 @@ export default function Gallery({
             <p>
               आवडता नमुना निवडा आणि तुमची माहिती भरा.
               <br />
-              मराठी किंवा इंग्रजीत पत्रिका मोफत डाउनलोड करा.
+              मराठी किंवा इंग्रजीत पत्रिका मोफत तयार करा. 4K डाउनलोड ₹21.
             </p>
             <a href="#designs" className="primary" onClick={() => browse()}>
               नमुने पाहा <ArrowRight size={19} />
