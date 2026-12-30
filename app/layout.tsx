@@ -22,7 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="mr" className="h-full">
+    // Chrome extensions can inject crxemulator attributes before hydration.
+    <html lang="mr" className="h-full" suppressHydrationWarning>
       <body className="h-full">{children}</body>
     </html>
   );
